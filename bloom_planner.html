@@ -1,0 +1,784 @@
+
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Nunito:wght@400;500;600;700&display=swap');
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body, #app {
+    font-family: 'Nunito', sans-serif;
+    background: #fdf6f0;
+    min-height: 100vh;
+    color: #5a4a42;
+  }
+
+  #app { padding: 0 0 80px; }
+
+  .header {
+    background: linear-gradient(135deg, #f9e4f0 0%, #fce8d8 50%, #e8f4e8 100%);
+    padding: 20px 16px 16px;
+    text-align: center;
+    border-bottom: 1px solid #f0d8e8;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .header-flowers {
+    position: absolute; top: 0; left: 0; right: 0; bottom: 0;
+    pointer-events: none; opacity: 0.35;
+  }
+
+  .header h1 {
+    font-size: 22px; font-weight: 700;
+    color: #c4627a;
+    position: relative; z-index: 1;
+  }
+
+  .header p {
+    font-size: 13px; color: #a07090;
+    position: relative; z-index: 1;
+    margin-top: 2px;
+  }
+
+  .tabs {
+    display: flex; background: #fff7f3;
+    border-bottom: 1px solid #f0dce8;
+  }
+
+  .tab {
+    flex: 1; padding: 12px 4px; text-align: center;
+    font-size: 12px; font-weight: 600;
+    color: #b08090; cursor: pointer;
+    border-bottom: 2px solid transparent;
+    transition: all 0.2s;
+  }
+
+  .tab.active {
+    color: #c4627a;
+    border-bottom: 2px solid #c4627a;
+    background: #fff0f5;
+  }
+
+  .tab-icon { font-size: 18px; display: block; margin-bottom: 2px; }
+
+  .section { padding: 16px; display: none; }
+  .section.active { display: block; }
+
+  .date-strip {
+    display: flex; gap: 8px; overflow-x: auto;
+    padding: 4px 0 12px; scrollbar-width: none;
+  }
+  .date-strip::-webkit-scrollbar { display: none; }
+
+  .date-btn {
+    min-width: 52px; padding: 8px 6px;
+    border-radius: 14px; border: 1.5px solid #f0d0e0;
+    background: #fff; text-align: center; cursor: pointer;
+    transition: all 0.2s; flex-shrink: 0;
+  }
+
+  .date-btn.active {
+    background: #f9d0e0; border-color: #e890a8;
+  }
+
+  .date-btn .day-name { font-size: 10px; color: #b090a0; font-weight: 600; text-transform: uppercase; }
+  .date-btn .day-num { font-size: 18px; font-weight: 700; color: #c4627a; }
+  .date-btn .dot { width: 5px; height: 5px; border-radius: 50%; background: #e890a8; margin: 3px auto 0; display: none; }
+  .date-btn.has-tasks .dot { display: block; }
+
+  .section-title {
+    font-size: 15px; font-weight: 700; color: #c4627a;
+    margin-bottom: 12px; display: flex; align-items: center; gap: 8px;
+  }
+
+  .add-task-card {
+    background: #fff; border: 1.5px dashed #f0b0c8;
+    border-radius: 16px; padding: 14px;
+    margin-bottom: 14px;
+  }
+
+  .add-task-card input, .add-task-card select {
+    width: 100%; border: 1px solid #f0d0e0;
+    border-radius: 10px; padding: 9px 12px;
+    font-family: 'Nunito', sans-serif;
+    font-size: 13px; color: #5a4a42;
+    background: #fffaf8;
+    margin-bottom: 8px;
+    outline: none;
+  }
+
+  .add-task-card input:focus, .add-task-card select:focus {
+    border-color: #e890a8;
+  }
+
+  .time-row { display: flex; gap: 8px; }
+  .time-row input { margin-bottom: 0; }
+
+  .color-row {
+    display: flex; gap: 8px; margin-bottom: 10px;
+    align-items: center;
+  }
+
+  .color-label { font-size: 12px; color: #a07890; font-weight: 600; }
+
+  .color-dot {
+    width: 24px; height: 24px; border-radius: 50%;
+    cursor: pointer; border: 2px solid transparent;
+    transition: transform 0.15s;
+  }
+
+  .color-dot.selected { border-color: #5a4a42; transform: scale(1.2); }
+
+  .btn-add {
+    width: 100%; padding: 10px;
+    background: linear-gradient(135deg, #f9a0c0, #f0b8d8);
+    border: none; border-radius: 12px;
+    color: #fff; font-family: 'Nunito', sans-serif;
+    font-size: 14px; font-weight: 700; cursor: pointer;
+    transition: opacity 0.2s;
+  }
+
+  .btn-add:hover { opacity: 0.9; }
+
+  .task-list { display: flex; flex-direction: column; gap: 10px; }
+
+  .task-card {
+    background: #fff; border-radius: 16px;
+    border: 1.5px solid #f0e0e8;
+    padding: 12px 14px;
+    display: flex; align-items: center; gap: 12px;
+    position: relative; overflow: hidden;
+    transition: transform 0.15s;
+  }
+
+  .task-card:active { transform: scale(0.98); }
+
+  .task-color-bar {
+    width: 4px; border-radius: 4px;
+    align-self: stretch; flex-shrink: 0;
+  }
+
+  .task-check {
+    width: 26px; height: 26px; border-radius: 50%;
+    border: 2px solid #e8c0d0; cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0; transition: all 0.2s; background: #fff;
+  }
+
+  .task-check.done {
+    background: #f0b8d8; border-color: #e890a8;
+  }
+
+  .task-check svg { display: none; }
+  .task-check.done svg { display: block; }
+
+  .task-info { flex: 1; min-width: 0; }
+
+  .task-name {
+    font-size: 14px; font-weight: 600; color: #5a4a42;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+
+  .task-card.done .task-name {
+    text-decoration: line-through; color: #c0a0b0;
+  }
+
+  .task-time {
+    font-size: 11px; color: #b090a0; margin-top: 2px;
+    display: flex; align-items: center; gap: 4px;
+  }
+
+  .task-subject {
+    font-size: 11px; font-weight: 700;
+    padding: 2px 8px; border-radius: 20px;
+    flex-shrink: 0;
+  }
+
+  .task-delete {
+    background: none; border: none; cursor: pointer;
+    color: #d0b0c0; font-size: 16px; padding: 4px;
+    flex-shrink: 0;
+  }
+
+  .empty-state {
+    text-align: center; padding: 30px 16px; color: #c0a0b0;
+  }
+
+  .empty-state .emoji { font-size: 40px; display: block; margin-bottom: 8px; }
+  .empty-state p { font-size: 14px; }
+
+  .calendar-grid {
+    display: grid; grid-template-columns: repeat(7, 1fr);
+    gap: 4px; margin-bottom: 16px;
+  }
+
+  .cal-header { text-align: center; font-size: 11px; font-weight: 700; color: #b090a0; padding: 4px 0; }
+
+  .cal-day {
+    aspect-ratio: 1; border-radius: 10px;
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    cursor: pointer; font-size: 13px; font-weight: 600;
+    color: #7a6a72; background: transparent;
+    transition: all 0.15s; position: relative;
+  }
+
+  .cal-day:hover { background: #fce8f0; }
+  .cal-day.today { background: #f9d0e0; color: #c4627a; }
+  .cal-day.selected { background: #f0b8d0; color: #c4627a; outline: 2px solid #e890a8; }
+  .cal-day.other-month { color: #d0c0c8; }
+
+  .cal-dot { width: 4px; height: 4px; border-radius: 50%; background: #e890a8; position: absolute; bottom: 4px; }
+
+  .stats-row { display: flex; gap: 10px; margin-bottom: 16px; }
+
+  .stat-card {
+    flex: 1; background: #fff; border-radius: 14px;
+    border: 1px solid #f0dce8; padding: 12px;
+    text-align: center;
+  }
+
+  .stat-num { font-size: 24px; font-weight: 700; color: #c4627a; }
+  .stat-label { font-size: 11px; color: #b090a0; font-weight: 600; margin-top: 2px; }
+
+  .progress-bar-wrap {
+    background: #f5e8f0; border-radius: 10px; height: 10px;
+    overflow: hidden; margin-bottom: 4px;
+  }
+
+  .progress-bar {
+    height: 100%; border-radius: 10px;
+    background: linear-gradient(90deg, #f9a0c0, #f0d080);
+    transition: width 0.5s ease;
+  }
+
+  .progress-label { font-size: 12px; color: #b090a0; text-align: right; }
+
+  .subjects-section { margin-top: 16px; }
+
+  .subject-item {
+    display: flex; align-items: center; gap: 10px;
+    padding: 10px 12px; background: #fff;
+    border-radius: 12px; border: 1px solid #f0dce8;
+    margin-bottom: 8px;
+  }
+
+  .subject-dot { width: 12px; height: 12px; border-radius: 50%; flex-shrink: 0; }
+  .subject-name { flex: 1; font-size: 13px; font-weight: 600; color: #5a4a42; }
+  .subject-count { font-size: 12px; color: #b090a0; font-weight: 600; }
+
+  .flower-animation {
+    position: fixed; top: 0; left: 0; right: 0; bottom: 0;
+    pointer-events: none; z-index: 999;
+    display: none;
+  }
+
+  .petal {
+    position: absolute;
+    font-size: 20px;
+    animation: petalFall 1.5s ease-in forwards;
+    opacity: 0;
+  }
+
+  @keyframes petalFall {
+    0% { transform: translateY(-20px) rotate(0deg); opacity: 1; }
+    100% { transform: translateY(100vh) rotate(360deg); opacity: 0; }
+  }
+
+  .confetti-msg {
+    position: fixed; top: 40%; left: 50%;
+    transform: translateX(-50%) scale(0);
+    background: linear-gradient(135deg, #f9d0e0, #fce8c8);
+    border: 2px solid #f0b0c8; border-radius: 20px;
+    padding: 14px 24px; z-index: 1000;
+    text-align: center; pointer-events: none;
+    animation: popIn 2s ease forwards;
+    white-space: nowrap;
+  }
+
+  .confetti-msg p { font-size: 15px; font-weight: 700; color: #c4627a; }
+  .confetti-msg small { font-size: 12px; color: #a07090; }
+
+  @keyframes popIn {
+    0% { transform: translateX(-50%) scale(0); opacity: 0; }
+    20% { transform: translateX(-50%) scale(1.1); opacity: 1; }
+    30% { transform: translateX(-50%) scale(1); opacity: 1; }
+    70% { transform: translateX(-50%) scale(1); opacity: 1; }
+    100% { transform: translateX(-50%) scale(0.8); opacity: 0; }
+  }
+
+  .nav-bar {
+    position: fixed; bottom: 0; left: 50%;
+    transform: translateX(-50%);
+    width: 100%; max-width: 500px;
+    background: rgba(255,247,243,0.96);
+    border-top: 1px solid #f0d8e8;
+    backdrop-filter: blur(8px);
+    padding: 8px 0 12px;
+    display: flex;
+    z-index: 100;
+  }
+
+  .nav-item {
+    flex: 1; text-align: center; cursor: pointer;
+    font-size: 11px; font-weight: 600;
+    color: #c0a0b0; padding: 4px 0;
+    transition: color 0.2s;
+  }
+
+  .nav-item.active { color: #c4627a; }
+  .nav-item i { font-size: 22px; display: block; margin-bottom: 1px; }
+
+  .quote-card {
+    background: linear-gradient(135deg, #fce8f4, #fdf0e0);
+    border-radius: 16px; padding: 16px;
+    border: 1px solid #f0d0e8; margin-bottom: 16px;
+    text-align: center;
+  }
+
+  .quote-card p { font-size: 14px; color: #a07090; font-style: italic; line-height: 1.5; }
+  .quote-card .quote-author { font-size: 12px; color: #c09090; margin-top: 6px; font-weight: 600; }
+
+  .week-bar {
+    display: flex; gap: 6px; margin-bottom: 16px; align-items: flex-end; height: 60px;
+  }
+
+  .week-col { flex: 1; text-align: center; }
+  .week-col-bar {
+    background: linear-gradient(180deg, #f9c0d8, #f8e0c0);
+    border-radius: 6px 6px 0 0; min-height: 4px;
+    transition: height 0.4s ease;
+  }
+
+  .week-col-label { font-size: 10px; color: #b090a0; font-weight: 600; margin-top: 4px; }
+
+  .motivation-section { margin-top: 8px; }
+</style>
+
+<div id="app">
+  <h2 class="sr-only">Bloom Planner - Application d'organisation scolaire</h2>
+
+  <div class="header">
+    <svg class="header-flowers" viewBox="0 0 380 100" xmlns="http://www.w3.org/2000/svg">
+      <circle cx="30" cy="20" r="6" fill="#f9b0c8"/>
+      <circle cx="30" cy="8" r="5" fill="#f9b0c8"/>
+      <circle cx="42" cy="14" r="5" fill="#f9b0c8"/>
+      <circle cx="18" cy="14" r="5" fill="#f9b0c8"/>
+      <circle cx="30" cy="14" r="6" fill="#fff0f5"/>
+      <circle cx="80" cy="70" r="5" fill="#fce0a0"/>
+      <circle cx="80" cy="60" r="4" fill="#fce0a0"/>
+      <circle cx="89" cy="65" r="4" fill="#fce0a0"/>
+      <circle cx="71" cy="65" r="4" fill="#fce0a0"/>
+      <circle cx="80" cy="65" r="5" fill="#fffde0"/>
+      <circle cx="340" cy="25" r="6" fill="#c8e8c8"/>
+      <circle cx="340" cy="13" r="5" fill="#c8e8c8"/>
+      <circle cx="352" cy="19" r="5" fill="#c8e8c8"/>
+      <circle cx="328" cy="19" r="5" fill="#c8e8c8"/>
+      <circle cx="340" cy="19" r="6" fill="#f0fff0"/>
+      <circle cx="290" cy="80" r="5" fill="#f0c8e8"/>
+      <circle cx="290" cy="70" r="4" fill="#f0c8e8"/>
+      <circle cx="299" cy="75" r="4" fill="#f0c8e8"/>
+      <circle cx="281" cy="75" r="4" fill="#f0c8e8"/>
+      <circle cx="290" cy="75" r="5" fill="#fff0f8"/>
+      <line x1="30" y1="20" x2="30" y2="40" stroke="#c8e0b0" stroke-width="2"/>
+      <line x1="80" y1="70" x2="80" y2="90" stroke="#c8e0b0" stroke-width="2"/>
+      <line x1="340" y1="25" x2="340" y2="50" stroke="#c8e0b0" stroke-width="2"/>
+      <line x1="290" y1="80" x2="290" y2="100" stroke="#c8e0b0" stroke-width="2"/>
+    </svg>
+    <h1>🌸 Bloom Planner</h1>
+    <p id="header-date">Chargement...</p>
+  </div>
+
+  <div class="tabs">
+    <div class="tab active" onclick="switchTab('today')" id="tab-today">
+      <span class="tab-icon"><i class="ti ti-sun" aria-hidden="true"></i></span>Aujourd'hui
+    </div>
+    <div class="tab" onclick="switchTab('calendar')" id="tab-calendar">
+      <span class="tab-icon"><i class="ti ti-calendar" aria-hidden="true"></i></span>Calendrier
+    </div>
+    <div class="tab" onclick="switchTab('stats')" id="tab-stats">
+      <span class="tab-icon"><i class="ti ti-chart-bar" aria-hidden="true"></i></span>Progrès
+    </div>
+  </div>
+
+  <div id="sec-today" class="section active">
+    <div class="add-task-card">
+      <div class="section-title"><i class="ti ti-plus" aria-hidden="true"></i> Nouvelle tâche</div>
+      <input type="text" id="task-name" placeholder="Ex: Réviser On ne badine pas..." maxlength="60"/>
+      <input type="text" id="task-subject" placeholder="Matière (ex: Français, Maths...)" maxlength="30"/>
+      <div class="time-row">
+        <input type="time" id="task-start" value="09:00" style="flex:1"/>
+        <input type="time" id="task-end" value="10:00" style="flex:1"/>
+      </div>
+      <div class="color-row" style="margin-top:10px">
+        <span class="color-label">Couleur :</span>
+        <div class="color-dot selected" style="background:#f9a0c0" data-color="#f9a0c0" onclick="selectColor(this)"></div>
+        <div class="color-dot" style="background:#a8d8b0" data-color="#a8d8b0" onclick="selectColor(this)"></div>
+        <div class="color-dot" style="background:#b0d0f8" data-color="#b0d0f8" onclick="selectColor(this)"></div>
+        <div class="color-dot" style="background:#fce0a0" data-color="#fce0a0" onclick="selectColor(this)"></div>
+        <div class="color-dot" style="background:#d0b8f8" data-color="#d0b8f8" onclick="selectColor(this)"></div>
+        <div class="color-dot" style="background:#f8c0a0" data-color="#f8c0a0" onclick="selectColor(this)"></div>
+      </div>
+      <button class="btn-add" onclick="addTask()">+ Ajouter 🌸</button>
+    </div>
+
+    <div class="section-title"><i class="ti ti-list" aria-hidden="true"></i> <span id="today-label">Aujourd'hui</span></div>
+    <div id="task-list" class="task-list"></div>
+  </div>
+
+  <div id="sec-calendar" class="section">
+    <div id="cal-month-header" style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;">
+      <button onclick="prevMonth()" style="background:none;border:none;cursor:pointer;font-size:20px;color:#c4627a;">‹</button>
+      <span id="cal-month-label" style="font-size:16px;font-weight:700;color:#c4627a;"></span>
+      <button onclick="nextMonth()" style="background:none;border:none;cursor:pointer;font-size:20px;color:#c4627a;">›</button>
+    </div>
+    <div class="calendar-grid" id="calendar-grid"></div>
+
+    <div class="section-title" style="margin-top:8px"><i class="ti ti-list" aria-hidden="true"></i> <span id="cal-selected-label">Sélectionne un jour</span></div>
+    <div id="cal-task-list" class="task-list"></div>
+  </div>
+
+  <div id="sec-stats" class="section">
+    <div class="quote-card" id="quote-card"></div>
+
+    <div class="stats-row">
+      <div class="stat-card">
+        <div class="stat-num" id="stat-done">0</div>
+        <div class="stat-label">Terminées</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-num" id="stat-total">0</div>
+        <div class="stat-label">Total</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-num" id="stat-streak">0🔥</div>
+        <div class="stat-label">Jours actifs</div>
+      </div>
+    </div>
+
+    <div style="background:#fff;border-radius:14px;border:1px solid #f0dce8;padding:14px;margin-bottom:14px;">
+      <div style="font-size:13px;font-weight:700;color:#a07090;margin-bottom:8px;">Progression aujourd'hui</div>
+      <div class="progress-bar-wrap">
+        <div class="progress-bar" id="progress-bar" style="width:0%"></div>
+      </div>
+      <div class="progress-label" id="progress-label">0 / 0 tâches</div>
+    </div>
+
+    <div style="background:#fff;border-radius:14px;border:1px solid #f0dce8;padding:14px;margin-bottom:14px;">
+      <div style="font-size:13px;font-weight:700;color:#a07090;margin-bottom:10px;">Cette semaine</div>
+      <div class="week-bar" id="week-bar"></div>
+    </div>
+
+    <div class="subjects-section">
+      <div class="section-title"><i class="ti ti-bookmark" aria-hidden="true"></i> Par matière</div>
+      <div id="subjects-list"></div>
+    </div>
+  </div>
+</div>
+
+<div class="flower-animation" id="flower-anim"></div>
+
+<script>
+const QUOTES = [
+  {text:"Chaque tâche terminée est une fleur qui éclot. Continue comme ça !", author:"🌸 Bloom Planner"},
+  {text:"Tu es plus forte que tu ne le penses. Une étape à la fois !", author:"✨ Encouragement du jour"},
+  {text:"Le travail d'aujourd'hui, c'est la réussite de demain !", author:"🌿 Sagesse florale"},
+  {text:"Bravo pour ta constance ! Les petits efforts font les grands résultats.", author:"🌼 Bloom Planner"},
+  {text:"Prends soin de toi autant que de tes révisions. Tu mérites les deux !", author:"💖 Ta petite appli"},
+];
+
+const PETALS = ["🌸","🌺","🌷","🌼","✿","❀","🏵️","💐"];
+const MESSAGES = ["Super bien ! 🌸","Bravo !!! ✨","Trop forte ! 💖","Objectif atteint 🌷","Magnifique ! 🌼"];
+
+let tasks = [];
+let selectedColor = "#f9a0c0";
+let viewDate = new Date();
+let calSelectedDate = null;
+let calMonth, calYear;
+
+const now = new Date();
+calMonth = now.getMonth();
+calYear = now.getFullYear();
+
+function dateKey(d) {
+  return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+}
+
+function todayKey() { return dateKey(new Date()); }
+
+function loadData() {
+  try {
+    const saved = localStorage.getItem('bloom_tasks');
+    if (saved) tasks = JSON.parse(saved);
+  } catch(e) { tasks = []; }
+}
+
+function saveData() {
+  try { localStorage.setItem('bloom_tasks', JSON.stringify(tasks)); } catch(e) {}
+}
+
+function selectColor(el) {
+  document.querySelectorAll('.color-dot').forEach(d => d.classList.remove('selected'));
+  el.classList.add('selected');
+  selectedColor = el.dataset.color;
+}
+
+function addTask() {
+  const name = document.getElementById('task-name').value.trim();
+  const subject = document.getElementById('task-subject').value.trim();
+  const start = document.getElementById('task-start').value;
+  const end = document.getElementById('task-end').value;
+  if (!name) { document.getElementById('task-name').style.borderColor = '#e890a8'; return; }
+  document.getElementById('task-name').style.borderColor = '';
+  const task = {
+    id: Date.now(),
+    name, subject: subject || 'Général',
+    start, end, color: selectedColor,
+    done: false,
+    date: todayKey()
+  };
+  tasks.push(task);
+  saveData();
+  document.getElementById('task-name').value = '';
+  document.getElementById('task-subject').value = '';
+  renderToday();
+  renderStats();
+}
+
+function toggleTask(id) {
+  const t = tasks.find(t => t.id === id);
+  if (!t) return;
+  t.done = !t.done;
+  saveData();
+  if (t.done) showFlowers();
+  renderToday();
+  renderStats();
+  renderCalTaskList();
+}
+
+function deleteTask(id) {
+  tasks = tasks.filter(t => t.id !== id);
+  saveData();
+  renderToday();
+  renderStats();
+  renderCalTaskList();
+}
+
+function showFlowers() {
+  const anim = document.getElementById('flower-anim');
+  anim.innerHTML = '';
+  anim.style.display = 'block';
+  for (let i = 0; i < 18; i++) {
+    const p = document.createElement('div');
+    p.className = 'petal';
+    p.textContent = PETALS[Math.floor(Math.random() * PETALS.length)];
+    p.style.left = Math.random() * 100 + 'vw';
+    p.style.top = '-20px';
+    p.style.animationDelay = (Math.random() * 0.8) + 's';
+    p.style.fontSize = (16 + Math.random() * 16) + 'px';
+    anim.appendChild(p);
+  }
+  const msg = document.createElement('div');
+  msg.className = 'confetti-msg';
+  msg.innerHTML = `<p>${MESSAGES[Math.floor(Math.random()*MESSAGES.length)]}</p><small>Continue comme ça !</small>`;
+  document.body.appendChild(msg);
+  setTimeout(() => {
+    anim.style.display = 'none';
+    anim.innerHTML = '';
+    if (msg.parentNode) msg.parentNode.removeChild(msg);
+  }, 2200);
+}
+
+function taskCard(t, showDelete = true) {
+  const textColor = darken(t.color);
+  const bgColor = lighten(t.color);
+  return `<div class="task-card ${t.done ? 'done' : ''}" id="tc-${t.id}">
+    <div class="task-color-bar" style="background:${t.color}"></div>
+    <div class="task-check ${t.done ? 'done' : ''}" onclick="toggleTask(${t.id})" aria-label="Marquer comme terminé">
+      <svg width="14" height="14" viewBox="0 0 14 14" fill="none">
+        <path d="M2 7l4 4 6-6" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+    </div>
+    <div class="task-info">
+      <div class="task-name">${t.name}</div>
+      <div class="task-time"><i class="ti ti-clock" aria-hidden="true" style="font-size:12px"></i> ${t.start} → ${t.end}</div>
+    </div>
+    <span class="task-subject" style="background:${bgColor};color:${textColor}">${t.subject}</span>
+    ${showDelete ? `<button class="task-delete" onclick="deleteTask(${t.id})" aria-label="Supprimer"><i class="ti ti-trash" aria-hidden="true"></i></button>` : ''}
+  </div>`;
+}
+
+function lighten(hex) {
+  const r = parseInt(hex.slice(1,3),16);
+  const g = parseInt(hex.slice(3,5),16);
+  const b = parseInt(hex.slice(5,7),16);
+  return `rgba(${r},${g},${b},0.18)`;
+}
+
+function darken(hex) {
+  const r = parseInt(hex.slice(1,3),16);
+  const g = parseInt(hex.slice(3,5),16);
+  const b = parseInt(hex.slice(5,7),16);
+  const dr = Math.floor(r * 0.55);
+  const dg = Math.floor(g * 0.55);
+  const db = Math.floor(b * 0.55);
+  return `rgb(${dr},${dg},${db})`;
+}
+
+function renderToday() {
+  const key = todayKey();
+  const todayTasks = tasks.filter(t => t.date === key).sort((a,b) => a.start.localeCompare(b.start));
+  const list = document.getElementById('task-list');
+  if (todayTasks.length === 0) {
+    list.innerHTML = `<div class="empty-state"><span class="emoji">🌱</span><p>Aucune tâche pour aujourd'hui.<br>Ajoute-en une !</p></div>`;
+  } else {
+    list.innerHTML = todayTasks.map(t => taskCard(t)).join('');
+  }
+}
+
+function renderStats() {
+  const key = todayKey();
+  const todayTasks = tasks.filter(t => t.date === key);
+  const done = todayTasks.filter(t => t.done).length;
+  const total = todayTasks.length;
+  document.getElementById('stat-done').textContent = done;
+  document.getElementById('stat-total').textContent = total;
+  const pct = total > 0 ? Math.round((done/total)*100) : 0;
+  document.getElementById('progress-bar').style.width = pct + '%';
+  document.getElementById('progress-label').textContent = `${done} / ${total} tâches (${pct}%)`;
+
+  const allDates = [...new Set(tasks.map(t => t.date))];
+  document.getElementById('stat-streak').textContent = allDates.length + '🔥';
+
+  const subjectMap = {};
+  tasks.forEach(t => {
+    if (!subjectMap[t.subject]) subjectMap[t.subject] = {count:0, color:t.color};
+    subjectMap[t.subject].count++;
+  });
+  const subList = document.getElementById('subjects-list');
+  const entries = Object.entries(subjectMap).sort((a,b) => b[1].count - a[1].count);
+  if (entries.length === 0) {
+    subList.innerHTML = `<div style="font-size:13px;color:#c0a0b0;text-align:center;padding:12px">Aucune matière encore 🌱</div>`;
+  } else {
+    subList.innerHTML = entries.map(([name, {count, color}]) =>
+      `<div class="subject-item">
+        <div class="subject-dot" style="background:${color}"></div>
+        <div class="subject-name">${name}</div>
+        <div class="subject-count">${count} tâche${count>1?'s':''}</div>
+      </div>`
+    ).join('');
+  }
+
+  const days = ['Lu','Ma','Me','Je','Ve','Sa','Di'];
+  const weekBar = document.getElementById('week-bar');
+  const today = new Date();
+  const dayOfWeek = (today.getDay() + 6) % 7;
+  const weekData = days.map((d, i) => {
+    const diff = i - dayOfWeek;
+    const date = new Date(today);
+    date.setDate(today.getDate() + diff);
+    const k = dateKey(date);
+    const dayTasks = tasks.filter(t => t.date === k);
+    const doneTasks = dayTasks.filter(t => t.done).length;
+    return {label: d, count: doneTasks, isToday: i === dayOfWeek};
+  });
+  const maxCount = Math.max(...weekData.map(d => d.count), 1);
+  weekBar.innerHTML = weekData.map(d => {
+    const h = Math.max(4, Math.round((d.count / maxCount) * 48));
+    return `<div class="week-col">
+      <div class="week-col-bar" style="height:${h}px;${d.isToday ? 'background:linear-gradient(180deg,#e890a8,#f9c060)' : ''}"></div>
+      <div class="week-col-label" style="${d.isToday ? 'color:#c4627a;font-weight:700' : ''}">${d.label}</div>
+    </div>`;
+  }).join('');
+
+  const quote = QUOTES[Math.floor(Math.random() * QUOTES.length)];
+  document.getElementById('quote-card').innerHTML = `<p>"${quote.text}"</p><div class="quote-author">— ${quote.author}</div>`;
+}
+
+function renderCalendar() {
+  const DAYS = ['Lu','Ma','Me','Je','Ve','Sa','Di'];
+  const MONTHS = ['Janvier','Février','Mars','Avril','Mai','Juin','Juillet','Août','Septembre','Octobre','Novembre','Décembre'];
+  document.getElementById('cal-month-label').textContent = `${MONTHS[calMonth]} ${calYear}`;
+  const grid = document.getElementById('calendar-grid');
+  grid.innerHTML = DAYS.map(d => `<div class="cal-header">${d}</div>`).join('');
+  const firstDay = new Date(calYear, calMonth, 1);
+  const startDow = (firstDay.getDay() + 6) % 7;
+  const daysInMonth = new Date(calYear, calMonth+1, 0).getDate();
+  const prevMonthDays = new Date(calYear, calMonth, 0).getDate();
+  const todayD = new Date();
+  for (let i = 0; i < startDow; i++) {
+    const d = prevMonthDays - startDow + 1 + i;
+    grid.innerHTML += `<div class="cal-day other-month">${d}</div>`;
+  }
+  for (let d = 1; d <= daysInMonth; d++) {
+    const date = new Date(calYear, calMonth, d);
+    const key = dateKey(date);
+    const isToday = dateKey(todayD) === key;
+    const isSel = calSelectedDate === key;
+    const hasTasks = tasks.some(t => t.date === key);
+    grid.innerHTML += `<div class="cal-day ${isToday?'today':''} ${isSel?'selected':''} ${hasTasks?'has-dot':''}" onclick="selectCalDay('${key}',${d})">
+      ${d}
+      ${hasTasks ? '<div class="cal-dot"></div>' : ''}
+    </div>`;
+  }
+}
+
+function selectCalDay(key, d) {
+  calSelectedDate = key;
+  renderCalendar();
+  renderCalTaskList();
+  const MONTHS = ['Janvier','Février','Mars','Avril','Mai','Juin','Juillet','Août','Septembre','Octobre','Novembre','Décembre'];
+  document.getElementById('cal-selected-label').textContent = `${d} ${MONTHS[calMonth]}`;
+}
+
+function renderCalTaskList() {
+  if (!calSelectedDate) return;
+  const dayTasks = tasks.filter(t => t.date === calSelectedDate).sort((a,b) => a.start.localeCompare(b.start));
+  const list = document.getElementById('cal-task-list');
+  if (dayTasks.length === 0) {
+    list.innerHTML = `<div class="empty-state"><span class="emoji">🌱</span><p>Aucune tâche ce jour-là.</p></div>`;
+  } else {
+    list.innerHTML = dayTasks.map(t => taskCard(t)).join('');
+  }
+}
+
+function prevMonth() {
+  calMonth--;
+  if (calMonth < 0) { calMonth = 11; calYear--; }
+  calSelectedDate = null;
+  renderCalendar();
+  document.getElementById('cal-selected-label').textContent = 'Sélectionne un jour';
+  document.getElementById('cal-task-list').innerHTML = '';
+}
+
+function nextMonth() {
+  calMonth++;
+  if (calMonth > 11) { calMonth = 0; calYear++; }
+  calSelectedDate = null;
+  renderCalendar();
+  document.getElementById('cal-selected-label').textContent = 'Sélectionne un jour';
+  document.getElementById('cal-task-list').innerHTML = '';
+}
+
+function switchTab(tab) {
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.getElementById('sec-' + tab).classList.add('active');
+  document.getElementById('tab-' + tab).classList.add('active');
+  if (tab === 'calendar') { renderCalendar(); }
+  if (tab === 'stats') { renderStats(); }
+}
+
+function initHeader() {
+  const DAYS = ['Dimanche','Lundi','Mardi','Mercredi','Jeudi','Vendredi','Samedi'];
+  const MONTHS = ['janvier','février','mars','avril','mai','juin','juillet','août','septembre','octobre','novembre','décembre'];
+  const now = new Date();
+  document.getElementById('header-date').textContent =
+    `${DAYS[now.getDay()]} ${now.getDate()} ${MONTHS[now.getMonth()]} ${now.getFullYear()}`;
+  document.getElementById('today-label').textContent = 'Aujourd\'hui · ' + now.getDate() + ' ' + MONTHS[now.getMonth()];
+}
+
+loadData();
+initHeader();
+renderToday();
+renderStats();
+</script>
